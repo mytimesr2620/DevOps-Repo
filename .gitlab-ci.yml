@@ -1,0 +1,55 @@
+stages:
+  - install
+  - build
+  - check
+  - docker-build
+
+variables:
+  NODE_VERSION: "20"
+
+backend-install:
+  stage: install
+  image: node:20
+  script:
+    - cd backend
+    - npm install
+  artifacts:
+    paths:
+      - backend/node_modules/
+
+frontend-install:
+  stage: install
+  image: node:20
+  script:
+    - cd frontend
+    - npm install
+  artifacts:
+    paths:
+      - frontend/node_modules/
+
+frontend-build:
+  stage: build
+  image: node:20
+  dependencies:
+    - frontend-install
+  script:
+    - cd frontend
+    - npm run build
+
+backend-check:
+  stage: check
+  image: node:20
+  dependencies:
+    - backend-install
+  script:
+    - cd backend
+    - npm run check
+
+docker-build:
+  stage: docker-build
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - docker build -t employee-service-portal-backend ./backend
+    - docker build -t employee-service-portal-frontend ./frontend
